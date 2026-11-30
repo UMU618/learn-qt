@@ -37,6 +37,39 @@ GlTriangleWindow::~GlTriangleWindow() {}
 void GlTriangleWindow::initializeGL() {
   initializeOpenGLFunctions();
 
+#if 1
+  const auto gl_string = [this](GLenum name) -> QString {
+    const auto* value = glGetString(name);
+    return value ? QString::fromUtf8(reinterpret_cast<const char*>(value))
+                 : QStringLiteral("<unknown>");
+  };
+
+  qInfo().noquote() << "=== OpenGL / GPU info ===";
+  qInfo().noquote() << "  Qt version      :" << QT_VERSION_STR;
+  if (const QOpenGLContext* context = QOpenGLContext::currentContext()) {
+    const QSurfaceFormat format = context->format();
+    const char* profile = "None";
+    if (format.profile() == QSurfaceFormat::CoreProfile) {
+      profile = "Core";
+    } else if (format.profile() == QSurfaceFormat::CompatibilityProfile) {
+      profile = "Compatibility";
+    }
+    qInfo().noquote() << "  Context type    :"
+                      << (context->openGLModuleType() == QOpenGLContext::LibGL
+                              ? "Desktop OpenGL"
+                              : "OpenGL ES");
+    qInfo().noquote() << "  Context version :" << format.majorVersion() << "."
+                      << format.minorVersion() << profile;
+    qInfo().noquote() << "  Depth / stencil :" << format.depthBufferSize() << "/"
+                      << format.stencilBufferSize();
+  }
+  qInfo().noquote() << "  GL_VENDOR       :" << gl_string(GL_VENDOR);
+  qInfo().noquote() << "  GL_RENDERER     :" << gl_string(GL_RENDERER);
+  qInfo().noquote() << "  GL_VERSION      :" << gl_string(GL_VERSION);
+  qInfo().noquote() << "  GL_GLSL_VERSION :"
+                    << gl_string(GL_SHADING_LANGUAGE_VERSION);
+#endif
+
   shader_program_ = new QOpenGLShaderProgram(this);
   shader_program_->addShaderFromSourceCode(QOpenGLShader::Vertex,
                                            kVertexShaderSource.data());
